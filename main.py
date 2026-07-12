@@ -209,6 +209,13 @@ class QRStudioApp(ctk.CTk):
         self.grid_columnconfigure(1, weight=1)
         self.grid_rowconfigure(0, weight=1)
 
+        # A 1x1 transparent image used whenever a preview needs to be cleared.
+        # (Passing image=None directly to CTkLabel.configure() after it has
+        # held a real CTkImage can raise "image ... doesn't exist" TclErrors
+        # on some Tcl/Tk builds, so we swap in this blank image instead.)
+        _blank = Image.new("RGBA", (1, 1), (0, 0, 0, 0))
+        self._blank_image = ctk.CTkImage(light_image=_blank, dark_image=_blank, size=(1, 1))
+
         self._build_sidebar()
         self._build_pages()
         self._select_nav("generate")
@@ -477,7 +484,7 @@ class QRStudioApp(ctk.CTk):
         self._show_preview(img)
 
     def _set_preview_placeholder(self):
-        self.preview_label.configure(image=None, text="No QR code yet\ngenerate or scan one",
+        self.preview_label.configure(image=self._blank_image, text="No QR code yet\ngenerate or scan one",
                                       font=ctk.CTkFont(size=13), text_color=("#9294AB", "#797C93"))
 
     def _show_preview(self, pil_img: Image.Image):
@@ -606,7 +613,7 @@ class QRStudioApp(ctk.CTk):
             self.cap = None
         self.start_btn.configure(state="normal")
         self.stop_btn.configure(state="disabled")
-        self.camera_label.configure(image=None, text="Camera stopped\nPress Start Camera",
+        self.camera_label.configure(image=self._blank_image, text="Camera stopped\nPress Start Camera",
                                      text_color="#8A8CA8")
 
     def _camera_loop(self):
@@ -775,7 +782,7 @@ class QRStudioApp(ctk.CTk):
             self._clear_history_preview("Preview unavailable")
 
     def _clear_history_preview(self, text="Select an item"):
-        self.history_preview_label.configure(image=None, text=text, text_color=("#9294AB", "#797C93"))
+        self.history_preview_label.configure(image=self._blank_image, text=text, text_color=("#9294AB", "#797C93"))
 
     def _get_selected_record(self):
         if self.selected_history_id is None:
